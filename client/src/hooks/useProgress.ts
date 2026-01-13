@@ -1,5 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-import { BadgeStats } from '@/data/playlist';
+
+export interface BadgeStats {
+  completedDays: number;
+  streak: number;
+  replications: number;
+  creations: number;
+  explorations: number;
+  daysCompleted: number;
+  replicated: number;
+  created: number;
+  soundsExplored: number;
+}
 
 export interface DayProgress {
   date: string;
@@ -27,6 +38,10 @@ const initialProgress: Progress = {
     replications: 0,
     creations: 0,
     explorations: 0,
+    daysCompleted: 0,
+    replicated: 0,
+    created: 0,
+    soundsExplored: 0,
   },
   unlockedBadges: [],
   currentStreak: 0,
@@ -136,6 +151,10 @@ export function useProgress() {
           replications,
           creations,
           streak,
+          daysCompleted: completedDays,
+          replicated: replications,
+          created: creations,
+          soundsExplored: prev.stats.soundsExplored,
         },
         currentStreak: streak,
         lastCompletedDate: isComplete ? date : prev.lastCompletedDate,
@@ -150,6 +169,7 @@ export function useProgress() {
       stats: {
         ...prev.stats,
         explorations: prev.stats.explorations + 1,
+        soundsExplored: prev.stats.soundsExplored + 1,
       },
     }));
   }, []);

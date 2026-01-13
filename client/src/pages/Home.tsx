@@ -4,6 +4,7 @@
  * - Warm amber gold + rose pink color palette
  * - Watercolor textures and floating music notes
  * - Playful animations and achievement celebrations
+ * - Multi-language support: Chinese, English, Korean
  */
 
 import { useState, useEffect, useMemo } from "react";
@@ -22,17 +23,256 @@ import {
   BookOpen,
   Wrench,
   Star,
-  Flame
+  Flame,
+  Globe
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { playlist, badges, tools, deviceSetup, type Song } from "@/data/playlist";
-import { useProgress, type DayProgress } from "@/hooks/useProgress";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { playlist, badges, type Song } from "@/data/playlist";
+import { useProgress } from "@/hooks/useProgress";
 import { toast } from "sonner";
+
+// Language types and translations
+type Language = 'zh' | 'en' | 'ko';
+
+const translations: Record<Language, Record<string, string>> = {
+  zh: {
+    'app.title': '小小钢琴家',
+    'app.subtitle': 'Piano Journey',
+    'app.days': '天',
+    'tab.today': '今日',
+    'tab.calendar': '日历',
+    'tab.badges': '成就',
+    'tab.tools': '工具',
+    'today.tasks': '今日任务',
+    'task.listen': '聆听',
+    'task.replicate': '复刻',
+    'task.create': '创作',
+    'today.story': '音乐背后的故事',
+    'progress.title': '学习进度',
+    'progress.overall': '总体进度',
+    'progress.days': '完成天数',
+    'progress.streak': '连续打卡',
+    'progress.replicated': '复刻曲目',
+    'progress.created': '创作作品',
+    'badges.title': '已获徽章',
+    'badges.earned': '已获得',
+    'tools.tips': '使用技巧',
+    'tools.open': '打开',
+    'tools.deviceGuide': '设备连接指南',
+    'tools.faq': '常见问题',
+    'tools.problem': '问题',
+    'tools.solution': '解决',
+    'music.youtube': '在 YouTube Music 播放',
+    'music.apple': '在 Apple Music 播放',
+    'footer.subtitle': '和女儿一起探索古典音乐的美妙世界',
+    'footer.dates': '2026年1月13日 - 1月31日',
+    'footer.journey': '19天音乐之旅',
+    'toast.taskComplete': '完成任务！',
+    'toast.badgeUnlocked': '恭喜获得徽章：',
+  },
+  en: {
+    'app.title': 'Little Pianist',
+    'app.subtitle': 'Piano Journey',
+    'app.days': 'days',
+    'tab.today': 'Today',
+    'tab.calendar': 'Calendar',
+    'tab.badges': 'Badges',
+    'tab.tools': 'Tools',
+    'today.tasks': "Today's Tasks",
+    'task.listen': 'Listen',
+    'task.replicate': 'Replicate',
+    'task.create': 'Create',
+    'today.story': 'Story Behind the Music',
+    'progress.title': 'Progress',
+    'progress.overall': 'Overall Progress',
+    'progress.days': 'Days Completed',
+    'progress.streak': 'Day Streak',
+    'progress.replicated': 'Songs Replicated',
+    'progress.created': 'Songs Created',
+    'badges.title': 'Badges Earned',
+    'badges.earned': 'Earned',
+    'tools.tips': 'Tips',
+    'tools.open': 'Open',
+    'tools.deviceGuide': 'Device Connection Guide',
+    'tools.faq': 'FAQ',
+    'tools.problem': 'Problem',
+    'tools.solution': 'Solution',
+    'music.youtube': 'Play on YouTube Music',
+    'music.apple': 'Play on Apple Music',
+    'footer.subtitle': 'Explore the wonderful world of classical music together',
+    'footer.dates': 'January 13 - January 31, 2026',
+    'footer.journey': '19-Day Music Journey',
+    'toast.taskComplete': 'Task completed!',
+    'toast.badgeUnlocked': 'Badge unlocked: ',
+  },
+  ko: {
+    'app.title': '꼬마 피아니스트',
+    'app.subtitle': 'Piano Journey',
+    'app.days': '일',
+    'tab.today': '오늘',
+    'tab.calendar': '달력',
+    'tab.badges': '업적',
+    'tab.tools': '도구',
+    'today.tasks': '오늘의 과제',
+    'task.listen': '듣기',
+    'task.replicate': '따라하기',
+    'task.create': '창작',
+    'today.story': '음악 뒤의 이야기',
+    'progress.title': '학습 진도',
+    'progress.overall': '전체 진도',
+    'progress.days': '완료 일수',
+    'progress.streak': '연속 출석',
+    'progress.replicated': '따라한 곡',
+    'progress.created': '창작 작품',
+    'badges.title': '획득 배지',
+    'badges.earned': '획득',
+    'tools.tips': '사용 팁',
+    'tools.open': '열기',
+    'tools.deviceGuide': '기기 연결 가이드',
+    'tools.faq': '자주 묻는 질문',
+    'tools.problem': '문제',
+    'tools.solution': '해결',
+    'music.youtube': 'YouTube Music에서 재생',
+    'music.apple': 'Apple Music에서 재생',
+    'footer.subtitle': '함께 클래식 음악의 아름다운 세계를 탐험해요',
+    'footer.dates': '2026년 1월 13일 - 1월 31일',
+    'footer.journey': '19일 음악 여행',
+    'toast.taskComplete': '과제 완료!',
+    'toast.badgeUnlocked': '배지 획득: ',
+  }
+};
+
+const languages: { code: Language; label: string; flag: string }[] = [
+  { code: 'zh', label: '中文', flag: '🇨🇳' },
+  { code: 'en', label: 'English', flag: '🇺🇸' },
+  { code: 'ko', label: '한국어', flag: '🇰🇷' },
+];
+
+// Tools data
+const tools = [
+  {
+    id: 'suno',
+    name: { zh: 'Suno AI', en: 'Suno AI', ko: 'Suno AI' },
+    icon: '🎵',
+    description: {
+      zh: 'AI音乐创作工具，输入描述就能生成音乐',
+      en: 'AI music creation tool - describe and generate music',
+      ko: 'AI 음악 창작 도구 - 설명하면 음악 생성'
+    },
+    url: 'https://suno.ai',
+    tips: {
+      zh: ['用中文描述你想要的音乐风格', '可以指定乐器、节奏、情绪', '尝试创作古典风格的变奏曲'],
+      en: ['Describe the music style you want', 'Specify instruments, rhythm, mood', 'Try creating classical variations'],
+      ko: ['원하는 음악 스타일을 설명하세요', '악기, 리듬, 분위기를 지정하세요', '클래식 스타일 변주곡을 만들어보세요']
+    }
+  },
+  {
+    id: 'garageband',
+    name: { zh: 'GarageBand', en: 'GarageBand', ko: 'GarageBand' },
+    icon: '🎹',
+    description: {
+      zh: '苹果免费音乐制作软件，探索不同音色',
+      en: 'Free Apple music software to explore sounds',
+      ko: '무료 애플 음악 소프트웨어로 음색 탐험'
+    },
+    url: 'https://apps.apple.com/app/garageband/id408709785',
+    tips: {
+      zh: ['连接MIDI键盘获得更好体验', '尝试不同的钢琴音色', '录制你的演奏并回放'],
+      en: ['Connect MIDI keyboard for better experience', 'Try different piano sounds', 'Record and playback your performance'],
+      ko: ['MIDI 키보드를 연결하면 더 좋은 경험', '다양한 피아노 음색을 시도하세요', '연주를 녹음하고 재생해보세요']
+    }
+  },
+  {
+    id: 'simplypiano',
+    name: { zh: 'Simply Piano', en: 'Simply Piano', ko: 'Simply Piano' },
+    icon: '🎮',
+    description: {
+      zh: '游戏化钢琴学习App，像玩游戏一样学钢琴',
+      en: 'Learn piano like playing a game',
+      ko: '게임처럼 피아노 배우기'
+    },
+    url: 'https://www.joytunes.com/simply-piano',
+    tips: {
+      zh: ['每天练习15-20分钟', '跟着节奏灯光弹奏', '完成挑战获得星星'],
+      en: ['Practice 15-20 minutes daily', 'Follow the rhythm lights', 'Complete challenges for stars'],
+      ko: ['매일 15-20분 연습하세요', '리듬 라이트를 따라 연주하세요', '도전을 완료하고 별을 얻으세요']
+    }
+  },
+  {
+    id: 'tonedear',
+    name: { zh: 'ToneDear', en: 'ToneDear', ko: 'ToneDear' },
+    icon: '👂',
+    description: {
+      zh: '听音训练工具，培养金耳朵',
+      en: 'Ear training tool for golden ears',
+      ko: '황금 귀를 위한 청음 훈련 도구'
+    },
+    url: 'https://tonedear.com',
+    tips: {
+      zh: ['从简单的音程开始', '每天练习5-10分钟', '挑战更难的和弦识别'],
+      en: ['Start with simple intervals', 'Practice 5-10 minutes daily', 'Challenge harder chord recognition'],
+      ko: ['간단한 음정부터 시작하세요', '매일 5-10분 연습하세요', '더 어려운 화음 인식에 도전하세요']
+    }
+  }
+];
+
+// Device setup data
+const deviceSetup = {
+  title: { zh: '设备连接指南', en: 'Device Connection Guide', ko: '기기 연결 가이드' },
+  devices: [
+    {
+      name: { zh: '雅马哈电钢琴', en: 'Yamaha Digital Piano', ko: '야마하 디지털 피아노' },
+      icon: '🎹',
+      steps: {
+        zh: ['用USB线连接钢琴和iPad', '在iPad设置中允许USB设备', '打开GarageBand选择外部键盘'],
+        en: ['Connect piano to iPad with USB cable', 'Allow USB device in iPad settings', 'Open GarageBand and select external keyboard'],
+        ko: ['USB 케이블로 피아노와 iPad 연결', 'iPad 설정에서 USB 기기 허용', 'GarageBand를 열고 외부 키보드 선택']
+      }
+    },
+    {
+      name: { zh: 'AKAI MIDI控制器', en: 'AKAI MIDI Controller', ko: 'AKAI MIDI 컨트롤러' },
+      icon: '🎛️',
+      steps: {
+        zh: ['用USB线连接AKAI和iPad', '确保AKAI已开机', '在音乐App中选择MIDI输入'],
+        en: ['Connect AKAI to iPad with USB cable', 'Make sure AKAI is powered on', 'Select MIDI input in music app'],
+        ko: ['USB 케이블로 AKAI와 iPad 연결', 'AKAI 전원이 켜져 있는지 확인', '음악 앱에서 MIDI 입력 선택']
+      }
+    },
+    {
+      name: { zh: 'iPad设置', en: 'iPad Setup', ko: 'iPad 설정' },
+      icon: '📱',
+      steps: {
+        zh: ['更新到最新iOS版本', '下载GarageBand和Simply Piano', '开启蓝牙和USB配件支持'],
+        en: ['Update to latest iOS version', 'Download GarageBand and Simply Piano', 'Enable Bluetooth and USB accessory support'],
+        ko: ['최신 iOS 버전으로 업데이트', 'GarageBand와 Simply Piano 다운로드', '블루투스 및 USB 액세서리 지원 활성화']
+      }
+    }
+  ],
+  troubleshooting: [
+    {
+      problem: { zh: 'iPad无法识别钢琴', en: 'iPad cannot recognize piano', ko: 'iPad가 피아노를 인식하지 못함' },
+      solution: { zh: '尝试重新插拔USB线，或使用Apple原装转接头', en: 'Try reconnecting USB cable or use Apple original adapter', ko: 'USB 케이블을 다시 연결하거나 Apple 정품 어댑터 사용' }
+    },
+    {
+      problem: { zh: '声音延迟', en: 'Sound delay', ko: '소리 지연' },
+      solution: { zh: '关闭其他应用，降低GarageBand的音频缓冲设置', en: 'Close other apps, lower GarageBand audio buffer settings', ko: '다른 앱을 닫고 GarageBand 오디오 버퍼 설정을 낮추세요' }
+    },
+    {
+      problem: { zh: 'MIDI键盘无响应', en: 'MIDI keyboard not responding', ko: 'MIDI 키보드가 응답하지 않음' },
+      solution: { zh: '检查MIDI通道设置，确保与App设置匹配', en: 'Check MIDI channel settings, ensure they match app settings', ko: 'MIDI 채널 설정을 확인하고 앱 설정과 일치하는지 확인' }
+    }
+  ]
+};
 
 // Get today's date in YYYY-MM-DD format
 const getTodayDate = () => {
@@ -46,11 +286,9 @@ const findCurrentSong = (songs: Song[]) => {
   const todaySong = songs.find(s => s.date === today);
   if (todaySong) return todaySong;
   
-  // Find the next upcoming song
   const upcoming = songs.find(s => s.date > today);
   if (upcoming) return upcoming;
   
-  // If all songs are past, return the last one
   return songs[songs.length - 1];
 };
 
@@ -58,7 +296,25 @@ export default function Home() {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [activeTab, setActiveTab] = useState("today");
   const [showCelebration, setShowCelebration] = useState(false);
+  const [language, setLanguage] = useState<Language>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('piano-journey-language');
+      if (saved && ['zh', 'en', 'ko'].includes(saved)) {
+        return saved as Language;
+      }
+    }
+    return 'zh';
+  });
+  
   const { progress, isLoaded, toggleTask, getDayProgress, unlockBadge } = useProgress();
+
+  // Translation helper
+  const t = (key: string): string => translations[language][key] || key;
+
+  // Save language preference
+  useEffect(() => {
+    localStorage.setItem('piano-journey-language', language);
+  }, [language]);
 
   // Set initial song
   useEffect(() => {
@@ -75,14 +331,14 @@ export default function Home() {
       if (!progress.unlockedBadges.includes(badge.id) && badge.condition(progress.stats)) {
         unlockBadge(badge.id);
         setShowCelebration(true);
-        toast.success(`恭喜获得徽章：${badge.name}！`, {
-          description: badge.description,
+        const badgeName = language === 'zh' ? badge.name : language === 'en' ? badge.nameEn : badge.nameKr;
+        toast.success(`${t('toast.badgeUnlocked')}${badgeName}！`, {
           duration: 5000,
         });
         setTimeout(() => setShowCelebration(false), 3000);
       }
     });
-  }, [progress.stats, progress.unlockedBadges, isLoaded, unlockBadge]);
+  }, [progress.stats, progress.unlockedBadges, isLoaded, unlockBadge, language]);
 
   const currentDayProgress = useMemo(() => {
     if (!selectedSong) return null;
@@ -97,21 +353,64 @@ export default function Home() {
     if (!selectedSong) return;
     toggleTask(selectedSong.date, task);
     
-    const taskNames = {
-      listened: '聆听',
-      replicated: '复刻',
-      created: '创作'
-    };
-    
     const dayProgress = getDayProgress(selectedSong.date);
     const newValue = !dayProgress[task];
     
     if (newValue) {
-      toast.success(`完成${taskNames[task]}任务！`, {
+      toast.success(t('toast.taskComplete'), {
         icon: <Star className="w-4 h-4 text-amber-500" />,
       });
     }
   };
+
+  // Get localized content from song
+  const getSongTitle = (song: Song) => {
+    if (language === 'zh') return song.title;
+    if (language === 'en') return song.titleEn;
+    return song.titleKr;
+  };
+
+  const getSongComposer = (song: Song) => {
+    if (language === 'zh') return song.composer;
+    if (language === 'en') return song.composerEn;
+    return song.composerKr;
+  };
+
+  const getSongDescription = (song: Song) => {
+    if (language === 'zh') return song.descriptionCn;
+    if (language === 'en') return song.descriptionEn;
+    return song.descriptionKr;
+  };
+
+  const getSongStory = (song: Song) => {
+    if (language === 'zh') return song.storyCn;
+    if (language === 'en') return song.storyEn;
+    return song.storyKr;
+  };
+
+  const getTaskDescription = (song: Song, task: 'listen' | 'replicate' | 'create') => {
+    const taskMap = {
+      listen: { zh: 'listenCn', en: 'listenEn', ko: 'listenKr' },
+      replicate: { zh: 'replicateCn', en: 'replicateEn', ko: 'replicateKr' },
+      create: { zh: 'createCn', en: 'createEn', ko: 'createKr' }
+    };
+    const key = taskMap[task][language] as keyof typeof song.tasks;
+    return song.tasks[key];
+  };
+
+  const getBadgeName = (badge: typeof badges[0]) => {
+    if (language === 'zh') return badge.name;
+    if (language === 'en') return badge.nameEn;
+    return badge.nameKr;
+  };
+
+  const getBadgeDescription = (badge: typeof badges[0]) => {
+    if (language === 'zh') return badge.description;
+    if (language === 'en') return badge.descriptionEn;
+    return badge.descriptionKr;
+  };
+
+  const currentLang = languages.find(l => l.code === language);
 
   if (!selectedSong || !isLoaded) {
     return (
@@ -178,18 +477,45 @@ export default function Home() {
               </motion.div>
               <div>
                 <h1 className="font-display text-xl font-bold text-foreground">
-                  小小钢琴家
+                  {t('app.title')}
                 </h1>
-                <p className="text-xs text-muted-foreground">Piano Journey</p>
+                <p className="text-xs text-muted-foreground">{t('app.subtitle')}</p>
               </div>
             </div>
             
             <div className="flex items-center gap-4">
+              {/* Language Switcher */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="gap-2 text-amber-700 hover:bg-amber-100/50"
+                  >
+                    <Globe className="h-4 w-4" />
+                    <span className="hidden sm:inline">{currentLang?.flag} {currentLang?.label}</span>
+                    <span className="sm:hidden">{currentLang?.flag}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-background border-amber-200">
+                  {languages.map((lang) => (
+                    <DropdownMenuItem
+                      key={lang.code}
+                      onClick={() => setLanguage(lang.code)}
+                      className={`cursor-pointer ${language === lang.code ? 'bg-amber-100' : ''}`}
+                    >
+                      <span className="mr-2">{lang.flag}</span>
+                      {lang.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               {/* Streak Display */}
               <div className="flex items-center gap-2 px-3 py-1.5 bg-accent rounded-full">
                 <Flame className="w-4 h-4 text-orange-500" />
                 <span className="font-display font-bold text-sm">
-                  {progress.currentStreak}天
+                  {progress.currentStreak}{t('app.days')}
                 </span>
               </div>
               
@@ -211,19 +537,19 @@ export default function Home() {
           <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-flex">
             <TabsTrigger value="today" className="gap-2">
               <Music className="w-4 h-4" />
-              <span className="hidden sm:inline">今日</span>
+              <span className="hidden sm:inline">{t('tab.today')}</span>
             </TabsTrigger>
             <TabsTrigger value="calendar" className="gap-2">
               <Calendar className="w-4 h-4" />
-              <span className="hidden sm:inline">日历</span>
+              <span className="hidden sm:inline">{t('tab.calendar')}</span>
             </TabsTrigger>
             <TabsTrigger value="badges" className="gap-2">
               <Trophy className="w-4 h-4" />
-              <span className="hidden sm:inline">成就</span>
+              <span className="hidden sm:inline">{t('tab.badges')}</span>
             </TabsTrigger>
             <TabsTrigger value="tools" className="gap-2">
               <Wrench className="w-4 h-4" />
-              <span className="hidden sm:inline">工具</span>
+              <span className="hidden sm:inline">{t('tab.tools')}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -241,7 +567,7 @@ export default function Home() {
                     <div className="relative h-48 bg-gradient-to-br from-primary/20 to-accent/20">
                       <img 
                         src="/images/hero-piano.png" 
-                        alt={selectedSong.title}
+                        alt={getSongTitle(selectedSong)}
                         className="absolute inset-0 w-full h-full object-cover opacity-50"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
@@ -250,64 +576,86 @@ export default function Home() {
                           {selectedSong.date}
                         </Badge>
                         <h2 className="font-display text-2xl font-bold text-foreground">
-                          {selectedSong.title}
+                          {getSongTitle(selectedSong)}
                         </h2>
                         <p className="text-muted-foreground">
-                          {selectedSong.titleEn} · {selectedSong.composer}
+                          {language !== 'zh' && selectedSong.title + ' · '}
+                          {getSongComposer(selectedSong)}
                         </p>
                       </div>
                     </div>
                     
                     <CardContent className="p-6 space-y-6">
-                      {/* Spotify Player Link */}
-                      <a 
-                        href={selectedSong.spotifyUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block p-4 rounded-lg bg-gradient-to-r from-green-500/10 to-green-600/10 border border-green-500/20 hover:border-green-500/40 transition-colors"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="w-16 h-16 rounded-lg bg-green-500 flex items-center justify-center">
-                            <svg className="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-                            </svg>
+                      {/* Music Player Links */}
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        {/* YouTube Music */}
+                        <a 
+                          href={selectedSong.youtubeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-4 rounded-lg bg-gradient-to-r from-red-500/10 to-red-600/10 border border-red-500/20 hover:border-red-500/40 transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-red-500 flex items-center justify-center">
+                              <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm4.95 16.95l-6.6-3.81V7.05l6.6 3.81v6.09z"/>
+                              </svg>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate">{t('music.youtube')}</p>
+                            </div>
+                            <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
                           </div>
-                          <div className="flex-1">
-                            <p className="font-semibold text-foreground">{selectedSong.title}</p>
-                            <p className="text-sm text-muted-foreground">{selectedSong.composer} · {selectedSong.duration}</p>
-                            <p className="text-xs text-green-600 mt-1">点击在 Spotify 中播放</p>
+                        </a>
+
+                        {/* Apple Music */}
+                        <a 
+                          href={selectedSong.appleMusicUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-4 rounded-lg bg-gradient-to-r from-pink-500/10 to-pink-600/10 border border-pink-500/20 hover:border-pink-500/40 transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-red-500 flex items-center justify-center">
+                              <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.802.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03c.525 0 1.048-.034 1.57-.1.823-.106 1.597-.35 2.296-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.042-1.8-.6-1.965-1.483-.18-.965.39-1.93 1.343-2.257.306-.104.617-.198.93-.27.378-.087.763-.155 1.14-.254.274-.072.41-.24.412-.525.004-.987.003-1.975.003-2.962v-.228c-1.967.476-3.9.943-5.856 1.418v6.48c0 .327-.04.65-.14.963-.185.58-.54 1.033-1.073 1.333-.39.22-.816.32-1.257.36-.973.09-1.886-.49-2.14-1.39-.24-.85.12-1.79.9-2.22.39-.22.82-.34 1.26-.41.4-.07.8-.14 1.19-.23.34-.08.51-.27.52-.62v-8.07c0-.3.06-.59.2-.86.17-.32.44-.54.78-.63.2-.05.4-.09.6-.12 2.52-.52 5.03-1.04 7.55-1.56.12-.02.24-.04.36-.04.43 0 .72.28.72.7v.01z"/>
+                              </svg>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate">{t('music.apple')}</p>
+                            </div>
+                            <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
                           </div>
-                          <ExternalLink className="w-5 h-5 text-muted-foreground" />
-                        </div>
-                      </a>
+                        </a>
+                      </div>
 
                       {/* Tasks */}
                       <div className="space-y-3">
                         <h3 className="font-display font-semibold flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-primary" />
-                          今日任务
+                          {t('today.tasks')}
                         </h3>
                         
                         <TaskItem
                           icon={<Headphones className="w-4 h-4" />}
-                          title="聆听"
-                          description={selectedSong.tasks.listen}
+                          title={t('task.listen')}
+                          description={getTaskDescription(selectedSong, 'listen')}
                           completed={currentDayProgress?.listened || false}
                           onToggle={() => handleTaskToggle('listened')}
                         />
                         
                         <TaskItem
                           icon={<Piano className="w-4 h-4" />}
-                          title="复刻"
-                          description={selectedSong.tasks.replicate}
+                          title={t('task.replicate')}
+                          description={getTaskDescription(selectedSong, 'replicate')}
                           completed={currentDayProgress?.replicated || false}
                           onToggle={() => handleTaskToggle('replicated')}
                         />
                         
                         <TaskItem
                           icon={<Music className="w-4 h-4" />}
-                          title="创作"
-                          description={selectedSong.tasks.create}
+                          title={t('task.create')}
+                          description={getTaskDescription(selectedSong, 'create')}
                           completed={currentDayProgress?.created || false}
                           onToggle={() => handleTaskToggle('created')}
                         />
@@ -321,17 +669,17 @@ export default function Home() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 font-display">
                       <BookOpen className="w-5 h-5 text-primary" />
-                      音乐背后的故事
+                      {t('today.story')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-foreground leading-relaxed">
-                      {selectedSong.story}
+                      {getSongStory(selectedSong)}
                     </p>
                     
                     <div className="grid sm:grid-cols-3 gap-4 pt-4 border-t border-border">
                       <div>
-                        <p className="text-xs text-muted-foreground mb-1">中文简介</p>
+                        <p className="text-xs text-muted-foreground mb-1">中文</p>
                         <p className="text-sm">{selectedSong.descriptionCn}</p>
                       </div>
                       <div>
@@ -352,12 +700,12 @@ export default function Home() {
                 {/* Quick Stats */}
                 <Card>
                   <CardHeader>
-                    <CardTitle className="font-display text-lg">学习进度</CardTitle>
+                    <CardTitle className="font-display text-lg">{t('progress.title')}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <span>总体进度</span>
+                        <span>{t('progress.overall')}</span>
                         <span className="font-semibold">{Math.round(overallProgress)}%</span>
                       </div>
                       <Progress value={overallProgress} className="h-3 progress-gradient" />
@@ -366,22 +714,22 @@ export default function Home() {
                     <div className="grid grid-cols-2 gap-3">
                       <StatCard 
                         icon={<CheckCircle2 className="w-4 h-4 text-green-500" />}
-                        label="完成天数"
+                        label={t('progress.days')}
                         value={progress.stats.completedDays}
                       />
                       <StatCard 
                         icon={<Flame className="w-4 h-4 text-orange-500" />}
-                        label="连续打卡"
+                        label={t('progress.streak')}
                         value={progress.currentStreak}
                       />
                       <StatCard 
                         icon={<Piano className="w-4 h-4 text-primary" />}
-                        label="复刻曲目"
+                        label={t('progress.replicated')}
                         value={progress.stats.replications}
                       />
                       <StatCard 
                         icon={<Music className="w-4 h-4 text-accent-foreground" />}
-                        label="创作作品"
+                        label={t('progress.created')}
                         value={progress.stats.creations}
                       />
                     </div>
@@ -392,7 +740,7 @@ export default function Home() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="font-display text-lg flex items-center justify-between">
-                      <span>已获徽章</span>
+                      <span>{t('badges.title')}</span>
                       <Badge variant="outline">{progress.unlockedBadges.length}/{badges.length}</Badge>
                     </CardTitle>
                   </CardHeader>
@@ -405,11 +753,11 @@ export default function Home() {
                             key={badge.id}
                             className={`relative w-12 h-12 rounded-full ${isUnlocked ? 'badge-glow' : 'opacity-30 grayscale'}`}
                             whileHover={{ scale: 1.1 }}
-                            title={`${badge.name}: ${badge.description}`}
+                            title={`${getBadgeName(badge)}: ${getBadgeDescription(badge)}`}
                           >
                             <img 
-                              src={badge.image} 
-                              alt={badge.name}
+                              src={badge.icon} 
+                              alt={getBadgeName(badge)}
                               className="w-full h-full object-contain"
                             />
                           </motion.div>
@@ -419,15 +767,25 @@ export default function Home() {
                   </CardContent>
                 </Card>
 
-                {/* Spotify Link */}
-                <Button 
-                  variant="outline" 
-                  className="w-full gap-2"
-                  onClick={() => window.open(selectedSong.spotifyUrl, '_blank')}
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  在 Spotify 中打开
-                </Button>
+                {/* Music Links */}
+                <div className="space-y-2">
+                  <Button 
+                    variant="outline" 
+                    className="w-full gap-2"
+                    onClick={() => window.open(selectedSong.youtubeUrl, '_blank')}
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    {t('music.youtube')}
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full gap-2"
+                    onClick={() => window.open(selectedSong.appleMusicUrl, '_blank')}
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    {t('music.apple')}
+                  </Button>
+                </div>
               </div>
             </div>
           </TabsContent>
@@ -436,7 +794,7 @@ export default function Home() {
           <TabsContent value="calendar">
             <Card>
               <CardHeader>
-                <CardTitle className="font-display">19天音乐之旅</CardTitle>
+                <CardTitle className="font-display">{t('footer.journey')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -468,8 +826,8 @@ export default function Home() {
                                 <CheckCircle2 className="w-5 h-5 text-green-500" />
                               )}
                             </div>
-                            <h3 className="font-display font-semibold mb-1">{song.title}</h3>
-                            <p className="text-xs text-muted-foreground">{song.composer}</p>
+                            <h3 className="font-display font-semibold mb-1">{getSongTitle(song)}</h3>
+                            <p className="text-xs text-muted-foreground">{getSongComposer(song)}</p>
                             <p className="text-xs text-muted-foreground mt-1">{song.date}</p>
                             
                             <div className="flex gap-1 mt-3">
@@ -508,16 +866,18 @@ export default function Home() {
                           transition={{ duration: 2, repeat: Infinity }}
                         >
                           <img 
-                            src={badge.image} 
-                            alt={badge.name}
+                            src={badge.icon} 
+                            alt={getBadgeName(badge)}
                             className={`w-full h-full object-contain ${!isUnlocked ? 'grayscale' : ''}`}
                           />
                         </motion.div>
-                        <h3 className="font-display font-bold text-lg mb-1">{badge.name}</h3>
-                        <p className="text-sm text-muted-foreground mb-2">{badge.nameEn}</p>
-                        <p className="text-sm">{badge.description}</p>
+                        <h3 className="font-display font-bold text-lg mb-1">{getBadgeName(badge)}</h3>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          {language === 'zh' ? badge.nameEn : language === 'en' ? badge.nameKr : badge.name}
+                        </p>
+                        <p className="text-sm">{getBadgeDescription(badge)}</p>
                         {isUnlocked && (
-                          <Badge className="mt-3" variant="default">已获得</Badge>
+                          <Badge className="mt-3" variant="default">{t('badges.earned')}</Badge>
                         )}
                       </CardContent>
                     </Card>
@@ -543,18 +903,18 @@ export default function Home() {
                       <CardTitle className="font-display flex items-center gap-3">
                         <span className="text-3xl">{tool.icon}</span>
                         <div>
-                          <div>{tool.name}</div>
+                          <div>{tool.name[language]}</div>
                           <p className="text-sm font-normal text-muted-foreground">
-                            {tool.description}
+                            {tool.description[language]}
                           </p>
                         </div>
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="space-y-2">
-                        <h4 className="font-semibold text-sm">使用技巧</h4>
+                        <h4 className="font-semibold text-sm">{t('tools.tips')}</h4>
                         <ul className="space-y-1">
-                          {tool.tips.map((tip, i) => (
+                          {tool.tips[language].map((tip: string, i: number) => (
                             <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
                               <ChevronRight className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                               {tip}
@@ -569,7 +929,7 @@ export default function Home() {
                         onClick={() => window.open(tool.url, '_blank')}
                       >
                         <ExternalLink className="w-4 h-4" />
-                        打开 {tool.name}
+                        {t('tools.open')} {tool.name[language]}
                       </Button>
                     </CardContent>
                   </Card>
@@ -580,7 +940,7 @@ export default function Home() {
             {/* Device Setup */}
             <Card>
               <CardHeader>
-                <CardTitle className="font-display">{deviceSetup.title}</CardTitle>
+                <CardTitle className="font-display">{deviceSetup.title[language]}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="grid sm:grid-cols-3 gap-6">
@@ -588,10 +948,10 @@ export default function Home() {
                     <div key={index} className="space-y-3">
                       <div className="flex items-center gap-2">
                         <span className="text-2xl">{device.icon}</span>
-                        <h4 className="font-semibold">{device.name}</h4>
+                        <h4 className="font-semibold">{device.name[language]}</h4>
                       </div>
                       <ol className="space-y-2">
-                        {device.steps.map((step, i) => (
+                        {device.steps[language].map((step: string, i: number) => (
                           <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
                             <span className="w-5 h-5 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center shrink-0">
                               {i + 1}
@@ -605,12 +965,12 @@ export default function Home() {
                 </div>
 
                 <div className="border-t border-border pt-6">
-                  <h4 className="font-semibold mb-4">常见问题</h4>
+                  <h4 className="font-semibold mb-4">{t('tools.faq')}</h4>
                   <div className="space-y-3">
                     {deviceSetup.troubleshooting.map((item, index) => (
                       <div key={index} className="bg-muted/50 rounded-lg p-4">
-                        <p className="font-medium text-sm mb-1">问题：{item.problem}</p>
-                        <p className="text-sm text-muted-foreground">解决：{item.solution}</p>
+                        <p className="font-medium text-sm mb-1">{t('tools.problem')}：{item.problem[language]}</p>
+                        <p className="text-sm text-muted-foreground">{t('tools.solution')}：{item.solution[language]}</p>
                       </div>
                     ))}
                   </div>
@@ -624,8 +984,8 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-border py-6 mt-12">
         <div className="container text-center text-sm text-muted-foreground">
-          <p>小小钢琴家 Piano Journey · 和女儿一起探索古典音乐的美妙世界</p>
-          <p className="mt-1">2026年1月13日 - 1月31日 · 19天音乐之旅</p>
+          <p>{t('app.title')} {t('app.subtitle')} · {t('footer.subtitle')}</p>
+          <p className="mt-1">{t('footer.dates')} · {t('footer.journey')}</p>
         </div>
       </footer>
     </div>
