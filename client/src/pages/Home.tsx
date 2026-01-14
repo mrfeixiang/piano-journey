@@ -105,6 +105,27 @@ const translations: Record<Language, Record<string, string>> = {
     'history.learnMore': '了解更多',
     'history.wiki': '维基百科',
     'history.namu': 'namu.wiki',
+    'tab.verify': '考核',
+    'verify.title': '家长/老师考核',
+    'verify.subtitle': '验证孩子是否真正完成了今日任务',
+    'verify.quiz': '听力测验',
+    'verify.quizDesc': '回答关于今日曲目的问题',
+    'verify.listenCheck': '聆听确认',
+    'verify.listenCheckDesc': '确认孩子已完整聆听曲目',
+    'verify.replicateCheck': '复刻确认',
+    'verify.replicateCheckDesc': '确认孩子已尝试弹奏/模仿',
+    'verify.createCheck': '创作确认',
+    'verify.createCheckDesc': '确认孩子已完成创作任务',
+    'verify.confirm': '确认通过',
+    'verify.notComplete': '未完成',
+    'verify.passed': '已通过',
+    'verify.submit': '提交答案',
+    'verify.correct': '回答正确！',
+    'verify.incorrect': '回答错误，请再试一次',
+    'verify.parentNote': '家长备注',
+    'verify.parentNotePlaceholder': '记录孩子今天的表现和进步...',
+    'verify.save': '保存备注',
+    'verify.saved': '备注已保存',
   },
   en: {
     'app.title': 'Little Pianist',
@@ -162,6 +183,27 @@ const translations: Record<Language, Record<string, string>> = {
     'history.learnMore': 'Learn More',
     'history.wiki': 'Wikipedia',
     'history.namu': 'namu.wiki',
+    'tab.verify': 'Verify',
+    'verify.title': 'Parent/Teacher Verification',
+    'verify.subtitle': 'Verify that the child has completed today\'s tasks',
+    'verify.quiz': 'Listening Quiz',
+    'verify.quizDesc': 'Answer questions about today\'s piece',
+    'verify.listenCheck': 'Listening Check',
+    'verify.listenCheckDesc': 'Confirm the child listened to the full piece',
+    'verify.replicateCheck': 'Replication Check',
+    'verify.replicateCheckDesc': 'Confirm the child attempted to play/imitate',
+    'verify.createCheck': 'Creation Check',
+    'verify.createCheckDesc': 'Confirm the child completed the creation task',
+    'verify.confirm': 'Confirm Pass',
+    'verify.notComplete': 'Not Complete',
+    'verify.passed': 'Passed',
+    'verify.submit': 'Submit Answer',
+    'verify.correct': 'Correct!',
+    'verify.incorrect': 'Incorrect, please try again',
+    'verify.parentNote': 'Parent Notes',
+    'verify.parentNotePlaceholder': 'Record the child\'s performance and progress today...',
+    'verify.save': 'Save Notes',
+    'verify.saved': 'Notes Saved',
   },
   ko: {
     'app.title': '꼬마 피아니스트',
@@ -219,6 +261,27 @@ const translations: Record<Language, Record<string, string>> = {
     'history.learnMore': '더 알아보기',
     'history.wiki': '위키백과',
     'history.namu': '나무위키',
+    'tab.verify': '확인',
+    'verify.title': '학부모/선생님 확인',
+    'verify.subtitle': '아이가 오늘의 과제를 완료했는지 확인하세요',
+    'verify.quiz': '청취 테스트',
+    'verify.quizDesc': '오늘의 곡에 대한 질문에 답하세요',
+    'verify.listenCheck': '청취 확인',
+    'verify.listenCheckDesc': '아이가 곡을 완전히 들었는지 확인',
+    'verify.replicateCheck': '따라하기 확인',
+    'verify.replicateCheckDesc': '아이가 연주/모방을 시도했는지 확인',
+    'verify.createCheck': '창작 확인',
+    'verify.createCheckDesc': '아이가 창작 과제를 완료했는지 확인',
+    'verify.confirm': '확인 통과',
+    'verify.notComplete': '미완료',
+    'verify.passed': '통과',
+    'verify.submit': '답안 제출',
+    'verify.correct': '정답입니다!',
+    'verify.incorrect': '틀렸습니다. 다시 시도해 주세요',
+    'verify.parentNote': '학부모 메모',
+    'verify.parentNotePlaceholder': '오늘 아이의 성취와 진행 상황을 기록하세요...',
+    'verify.save': '메모 저장',
+    'verify.saved': '메모가 저장되었습니다',
   }
 };
 
@@ -366,6 +429,8 @@ export default function Home() {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [activeTab, setActiveTab] = useState("today");
   const [showCelebration, setShowCelebration] = useState(false);
+  const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
+  const [parentNote, setParentNote] = useState('');
   const [language, setLanguage] = useState<Language>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('piano-journey-language');
@@ -432,6 +497,27 @@ export default function Home() {
       });
     }
   };
+
+  const handleQuizAnswer = (index: number) => {
+    setQuizAnswer(index);
+  };
+
+  const handleSaveNote = () => {
+    if (!selectedSong) return;
+    const notes = JSON.parse(localStorage.getItem('piano-journey-notes') || '{}');
+    notes[selectedSong.date] = parentNote;
+    localStorage.setItem('piano-journey-notes', JSON.stringify(notes));
+    toast.success(t('verify.saved'));
+  };
+
+  // Load parent note for current song
+  useEffect(() => {
+    if (selectedSong) {
+      const notes = JSON.parse(localStorage.getItem('piano-journey-notes') || '{}');
+      setParentNote(notes[selectedSong.date] || '');
+      setQuizAnswer(null);
+    }
+  }, [selectedSong]);
 
   // Get localized content from song
   const getSongTitle = (song: Song) => {
@@ -624,6 +710,10 @@ export default function Home() {
             <TabsTrigger value="art" className="gap-2">
               <Palette className="w-4 h-4" />
               <span className="hidden sm:inline">{t('tab.art')}</span>
+            </TabsTrigger>
+            <TabsTrigger value="verify" className="gap-2">
+              <CheckCircle2 className="w-4 h-4" />
+              <span className="hidden sm:inline">{t('tab.verify')}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -1229,6 +1319,123 @@ export default function Home() {
                     </motion.div>
                   ))}
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Parent/Teacher Verification */}
+          <TabsContent value="verify" className="space-y-6">
+            <div className="grid lg:grid-cols-2 gap-6">
+              {/* Quiz Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 font-display">
+                    <Headphones className="w-5 h-5 text-primary" />
+                    {t('verify.quiz')}
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground">{t('verify.quizDesc')}</p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="p-4 bg-muted/50 rounded-lg">
+                    <p className="font-medium mb-4">
+                      {language === 'zh' ? selectedSong.quiz.questionCn : 
+                       language === 'en' ? selectedSong.quiz.questionEn : 
+                       selectedSong.quiz.questionKr}
+                    </p>
+                    <div className="space-y-2">
+                      {(language === 'zh' ? selectedSong.quiz.options : 
+                        language === 'en' ? selectedSong.quiz.optionsEn : 
+                        selectedSong.quiz.optionsKr).map((option, index) => (
+                        <Button
+                          key={index}
+                          variant={quizAnswer === index ? (quizAnswer === selectedSong.quiz.correctIndex ? 'default' : 'destructive') : 'outline'}
+                          className="w-full justify-start text-left h-auto py-3 px-4"
+                          onClick={() => handleQuizAnswer(index)}
+                        >
+                          <span className="mr-2 font-bold">{String.fromCharCode(65 + index)}.</span>
+                          {option}
+                        </Button>
+                      ))}
+                    </div>
+                    {quizAnswer !== null && (
+                      <p className={`mt-4 text-center font-medium ${quizAnswer === selectedSong.quiz.correctIndex ? 'text-green-600' : 'text-red-600'}`}>
+                        {quizAnswer === selectedSong.quiz.correctIndex ? t('verify.correct') : t('verify.incorrect')}
+                      </p>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Task Verification */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 font-display">
+                    <CheckCircle2 className="w-5 h-5 text-primary" />
+                    {t('verify.title')}
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground">{t('verify.subtitle')}</p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Listen Check */}
+                  <div className={`p-4 rounded-lg border ${currentDayProgress?.listened ? 'bg-green-50 border-green-200' : 'bg-muted/50 border-border'}`}>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium">{t('verify.listenCheck')}</p>
+                        <p className="text-sm text-muted-foreground">{t('verify.listenCheckDesc')}</p>
+                      </div>
+                      <Badge variant={currentDayProgress?.listened ? 'default' : 'secondary'}>
+                        {currentDayProgress?.listened ? t('verify.passed') : t('verify.notComplete')}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  {/* Replicate Check */}
+                  <div className={`p-4 rounded-lg border ${currentDayProgress?.replicated ? 'bg-green-50 border-green-200' : 'bg-muted/50 border-border'}`}>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium">{t('verify.replicateCheck')}</p>
+                        <p className="text-sm text-muted-foreground">{t('verify.replicateCheckDesc')}</p>
+                      </div>
+                      <Badge variant={currentDayProgress?.replicated ? 'default' : 'secondary'}>
+                        {currentDayProgress?.replicated ? t('verify.passed') : t('verify.notComplete')}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  {/* Create Check */}
+                  <div className={`p-4 rounded-lg border ${currentDayProgress?.created ? 'bg-green-50 border-green-200' : 'bg-muted/50 border-border'}`}>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium">{t('verify.createCheck')}</p>
+                        <p className="text-sm text-muted-foreground">{t('verify.createCheckDesc')}</p>
+                      </div>
+                      <Badge variant={currentDayProgress?.created ? 'default' : 'secondary'}>
+                        {currentDayProgress?.created ? t('verify.passed') : t('verify.notComplete')}
+                      </Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Parent Notes */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-display">
+                  <BookOpen className="w-5 h-5 text-primary" />
+                  {t('verify.parentNote')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <textarea
+                  className="w-full h-32 p-3 rounded-lg border border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+                  placeholder={t('verify.parentNotePlaceholder')}
+                  value={parentNote}
+                  onChange={(e) => setParentNote(e.target.value)}
+                />
+                <Button onClick={handleSaveNote} className="w-full sm:w-auto">
+                  {t('verify.save')}
+                </Button>
               </CardContent>
             </Card>
           </TabsContent>

@@ -17,6 +17,7 @@ export interface DayProgress {
   listened: boolean;
   replicated: boolean;
   created: boolean;
+  quizPassed: boolean;
   completedAt?: string;
 }
 
