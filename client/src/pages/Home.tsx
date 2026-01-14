@@ -24,7 +24,10 @@ import {
   Wrench,
   Star,
   Flame,
-  Globe
+  Globe,
+  Palette,
+  Wand2,
+  Image as ImageIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { playlist, badges, type Song } from "@/data/playlist";
+import { artworksByDay, artStyles } from "@/data/artworks";
 import { useProgress } from "@/hooks/useProgress";
 import { toast } from "sonner";
 
@@ -79,6 +83,20 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.journey': '19天音乐之旅',
     'toast.taskComplete': '完成任务！',
     'toast.badgeUnlocked': '恭喜获得徽章：',
+    'tab.art': '艺术',
+    'art.gallery': '艺术画廊',
+    'art.relatedWork': '相关画作',
+    'art.artist': '画家',
+    'art.year': '年份',
+    'art.movement': '艺术流派',
+    'art.viewOnGoogle': '在Google Arts & Culture查看',
+    'art.aiCreate': 'AI艺术创作',
+    'art.aiDescription': '输入你听完音乐后的感受，AI会帮你生成一幅印象派风格的画作',
+    'art.inputPlaceholder': '描述你听音乐时的感受和想象的画面...',
+    'art.selectStyle': '选择艺术风格',
+    'art.generateArt': '生成艺术作品',
+    'art.generating': '正在创作中...',
+    'art.composerConnection': '作曲家与画家的时代联系',
   },
   en: {
     'app.title': 'Little Pianist',
@@ -114,6 +132,20 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.journey': '19-Day Music Journey',
     'toast.taskComplete': 'Task completed!',
     'toast.badgeUnlocked': 'Badge unlocked: ',
+    'tab.art': 'Art',
+    'art.gallery': 'Art Gallery',
+    'art.relatedWork': 'Related Artwork',
+    'art.artist': 'Artist',
+    'art.year': 'Year',
+    'art.movement': 'Art Movement',
+    'art.viewOnGoogle': 'View on Google Arts & Culture',
+    'art.aiCreate': 'AI Art Creation',
+    'art.aiDescription': 'Describe your feelings after listening to the music, and AI will create an impressionist-style painting for you',
+    'art.inputPlaceholder': 'Describe your feelings and imagined scenes while listening...',
+    'art.selectStyle': 'Select Art Style',
+    'art.generateArt': 'Generate Artwork',
+    'art.generating': 'Creating...',
+    'art.composerConnection': 'Connection Between Composer and Painter',
   },
   ko: {
     'app.title': '꼬마 피아니스트',
@@ -149,6 +181,20 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.journey': '19일 음악 여행',
     'toast.taskComplete': '과제 완료!',
     'toast.badgeUnlocked': '배지 획득: ',
+    'tab.art': '예술',
+    'art.gallery': '예술 갤러리',
+    'art.relatedWork': '관련 작품',
+    'art.artist': '화가',
+    'art.year': '연도',
+    'art.movement': '예술 사조',
+    'art.viewOnGoogle': 'Google Arts & Culture에서 보기',
+    'art.aiCreate': 'AI 예술 창작',
+    'art.aiDescription': '음악을 듣고 느낀 감정을 입력하면 AI가 인상파 스타일의 그림을 만들어줍니다',
+    'art.inputPlaceholder': '음악을 들으며 느낀 감정과 상상한 장면을 설명하세요...',
+    'art.selectStyle': '예술 스타일 선택',
+    'art.generateArt': '작품 생성',
+    'art.generating': '창작 중...',
+    'art.composerConnection': '작곡가와 화가의 시대적 연결',
   }
 };
 
@@ -534,7 +580,7 @@ export default function Home() {
       {/* Main Content */}
       <main className="container py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-flex">
+          <TabsList className="grid w-full grid-cols-5 lg:w-auto lg:inline-flex">
             <TabsTrigger value="today" className="gap-2">
               <Music className="w-4 h-4" />
               <span className="hidden sm:inline">{t('tab.today')}</span>
@@ -550,6 +596,10 @@ export default function Home() {
             <TabsTrigger value="tools" className="gap-2">
               <Wrench className="w-4 h-4" />
               <span className="hidden sm:inline">{t('tab.tools')}</span>
+            </TabsTrigger>
+            <TabsTrigger value="art" className="gap-2">
+              <Palette className="w-4 h-4" />
+              <span className="hidden sm:inline">{t('tab.art')}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -974,6 +1024,177 @@ export default function Home() {
                       </div>
                     ))}
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Art Gallery */}
+          <TabsContent value="art" className="space-y-6">
+            {/* Today's Related Artwork */}
+            <div className="grid lg:grid-cols-2 gap-6">
+              {/* Artwork Display */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <Card className="overflow-hidden">
+                  <CardHeader>
+                    <CardTitle className="font-display flex items-center gap-2">
+                      <Palette className="w-5 h-5 text-primary" />
+                      {t('art.relatedWork')}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {artworksByDay[selectedSong.id] && (
+                      <>
+                        <div className="relative aspect-[4/3] rounded-lg overflow-hidden">
+                          <img 
+                            src={artworksByDay[selectedSong.id].imageUrl}
+                            alt={language === 'zh' ? artworksByDay[selectedSong.id].title : language === 'en' ? artworksByDay[selectedSong.id].titleEn : artworksByDay[selectedSong.id].titleKr}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <h3 className="font-display text-xl font-bold">
+                            {language === 'zh' ? artworksByDay[selectedSong.id].title : language === 'en' ? artworksByDay[selectedSong.id].titleEn : artworksByDay[selectedSong.id].titleKr}
+                          </h3>
+                          <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+                            <Badge variant="secondary">
+                              {t('art.artist')}: {language === 'zh' ? artworksByDay[selectedSong.id].artist : language === 'en' ? artworksByDay[selectedSong.id].artistEn : artworksByDay[selectedSong.id].artistKr}
+                            </Badge>
+                            <Badge variant="secondary">
+                              {t('art.year')}: {artworksByDay[selectedSong.id].year}
+                            </Badge>
+                            <Badge variant="outline">
+                              {t('art.movement')}: {language === 'zh' ? artworksByDay[selectedSong.id].movement : language === 'en' ? artworksByDay[selectedSong.id].movementEn : artworksByDay[selectedSong.id].movementKr}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            {language === 'zh' ? artworksByDay[selectedSong.id].descriptionCn : language === 'en' ? artworksByDay[selectedSong.id].descriptionEn : artworksByDay[selectedSong.id].descriptionKr}
+                          </p>
+                          <Button 
+                            variant="outline" 
+                            className="w-full gap-2 mt-4"
+                            onClick={() => window.open(artworksByDay[selectedSong.id].googleArtsUrl, '_blank')}
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                            {t('art.viewOnGoogle')}
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* AI Art Creation */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                <Card className="h-full">
+                  <CardHeader>
+                    <CardTitle className="font-display flex items-center gap-2">
+                      <Wand2 className="w-5 h-5 text-accent-foreground" />
+                      {t('art.aiCreate')}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <p className="text-sm text-muted-foreground">
+                      {t('art.aiDescription')}
+                    </p>
+                    
+                    <div className="space-y-3">
+                      <textarea 
+                        className="w-full h-32 p-3 rounded-lg border border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                        placeholder={t('art.inputPlaceholder')}
+                        id="artDescription"
+                      />
+                      
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">{t('art.selectStyle')}</label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {artStyles.map(style => (
+                            <button
+                              key={style.id}
+                              className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-colors text-left"
+                              onClick={() => {
+                                const textarea = document.getElementById('artDescription') as HTMLTextAreaElement;
+                                const description = textarea?.value || '';
+                                if (!description.trim()) {
+                                  toast.error(language === 'zh' ? '请先输入你的感受' : language === 'en' ? 'Please enter your feelings first' : 'ë¨¼ìŸ ê°ì ì ìë ¥íì¸ì');
+                                  return;
+                                }
+                                toast.info(language === 'zh' ? '此功能需要升级到完整版本' : language === 'en' ? 'This feature requires upgrade to full version' : 'ì´ ê¸°ë¥ì ì ì ë²ì ì¼ë¡ ìê·¸ë ì´ëê° íìí©ëë¤');
+                              }}
+                            >
+                              <div className="font-medium text-sm">
+                                {language === 'zh' ? style.name : language === 'en' ? style.nameEn : style.nameKr}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {language === 'zh' ? style.description : language === 'en' ? style.descriptionEn : style.descriptionKr}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Composer-Painter Connection */}
+                    <div className="mt-6 p-4 rounded-lg bg-gradient-to-br from-amber-50 to-rose-50 dark:from-amber-950/20 dark:to-rose-950/20 border border-amber-200/50">
+                      <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                        <Star className="w-4 h-4 text-amber-500" />
+                        {t('art.composerConnection')}
+                      </h4>
+                      <p className="text-xs text-muted-foreground">
+                        {language === 'zh' && `${getSongComposer(selectedSong)}和${artworksByDay[selectedSong.id]?.artist || '这位画家'}生活在同一个时代，他们的作品都反映了那个时代的艺术精神。`}
+                        {language === 'en' && `${getSongComposer(selectedSong)} and ${artworksByDay[selectedSong.id]?.artistEn || 'this painter'} lived in the same era, and their works both reflect the artistic spirit of that time.`}
+                        {language === 'ko' && `${getSongComposer(selectedSong)}ì ${artworksByDay[selectedSong.id]?.artistKr || 'ì´ íê°'}ë ê°ì ìëì ì´ìì¼ë©°, ê·¸ë¤ì ìíì ëª¨ë ê·¸ ìëì ìì ì  ì ì ì ë°ìí©ëë¤.`}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
+
+            {/* Art Gallery Grid */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-display">{t('art.gallery')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {Object.values(artworksByDay).slice(0, 8).map((artwork, index) => (
+                    <motion.div
+                      key={artwork.id}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: index * 0.05 }}
+                      className="group cursor-pointer"
+                      onClick={() => window.open(artwork.googleArtsUrl, '_blank')}
+                    >
+                      <div className="aspect-square rounded-lg overflow-hidden relative">
+                        <img 
+                          src={artwork.imageUrl}
+                          alt={language === 'zh' ? artwork.title : language === 'en' ? artwork.titleEn : artwork.titleKr}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                          <div className="text-white">
+                            <p className="font-medium text-sm">
+                              {language === 'zh' ? artwork.title : language === 'en' ? artwork.titleEn : artwork.titleKr}
+                            </p>
+                            <p className="text-xs opacity-80">
+                              {language === 'zh' ? artwork.artist : language === 'en' ? artwork.artistEn : artwork.artistKr}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
