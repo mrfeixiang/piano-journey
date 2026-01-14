@@ -21,21 +21,21 @@ export interface Artwork {
 export const artworksByDay: Record<number, Artwork> = {
   1: {
     id: 1,
-    title: "海边悬崖",
-    titleEn: "Cliff Walk at Pourville",
-    titleKr: "푸르빌의 절벽 산책",
-    artist: "莫奈",
-    artistEn: "Claude Monet",
-    artistKr: "클로드 모네",
-    year: "1882",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Claude_Monet_-_Cliff_Walk_at_Pourville_-_Google_Art_Project.jpg/1280px-Claude_Monet_-_Cliff_Walk_at_Pourville_-_Google_Art_Project.jpg",
-    googleArtsUrl: "https://artsandculture.google.com/asset/cliff-walk-at-pourville/rQEz2kCVqwfYYQ",
-    movement: "印象派",
-    movementEn: "Impressionism",
-    movementKr: "인상주의",
-    descriptionCn: "莫奈描绘了两位女士在诺曼底海边悬崖上散步的场景，阳光明媚，海风轻拂，充满了浪漫的气息。",
-    descriptionEn: "Monet depicts two ladies walking on the cliffs by the sea in Normandy, with bright sunshine and gentle sea breeze, full of romantic atmosphere.",
-    descriptionKr: "모네는 노르망디 해변 절벽에서 산책하는 두 여인을 묘사했습니다. 밝은 햇살과 부드러운 바닷바람이 로맨틱한 분위기를 자아냅니다."
+    title: "雨、蒸汽和速度",
+    titleEn: "Rain, Steam and Speed",
+    titleKr: "비, 증기, 속도",
+    artist: "透纳",
+    artistEn: "J.M.W. Turner",
+    artistKr: "J.M.W. 터너",
+    year: "1844",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Turner_-_Rain%2C_Steam_and_Speed_-_National_Gallery_file.jpg/1280px-Turner_-_Rain%2C_Steam_and_Speed_-_National_Gallery_file.jpg",
+    googleArtsUrl: "https://artsandculture.google.com/asset/rain-steam-and-speed-the-great-western-railway/twGyqq9h4vFQAQ",
+    movement: "浪漫主义",
+    movementEn: "Romanticism",
+    movementKr: "낭만주의",
+    descriptionCn: "透纳是贝多芬同时代的画家，这幅画描绘了蒸汽火车在雨中疾驰的场景，展现了工业革命时代的力量与速度。",
+    descriptionEn: "Turner was a contemporary of Beethoven. This painting depicts a steam train racing through the rain, showing the power and speed of the Industrial Revolution era.",
+    descriptionKr: "터너는 베토벤과 동시대 화가였습니다. 이 그림은 비 속을 질주하는 증기 기관차를 묘사하며 산업혁명 시대의 힘과 속도를 보여줍니다."
   },
   2: {
     id: 2,
@@ -57,14 +57,14 @@ export const artworksByDay: Record<number, Artwork> = {
   },
   3: {
     id: 3,
-    title: "夜间咖啡馆",
+    title: "夜晚的咖啡馆露台",
     titleEn: "Café Terrace at Night",
     titleKr: "밤의 카페 테라스",
     artist: "梵高",
     artistEn: "Vincent van Gogh",
     artistKr: "빈센트 반 고흐",
     year: "1888",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Van_Gogh_-_Terrasse_des_Caf%C3%A9s_an_der_Place_du_Forum_in_Arles_am_Abend.jpeg/800px-Van_Gogh_-_Terrasse_des_Caf%C3%A9s_an_der_Place_du_Forum_in_Arles_am_Abend.jpeg",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/21/Van_Gogh_-_Terrasse_des_Caf%C3%A9s_an_der_Place_du_Forum_in_Arles_am_Abend.jpeg",
     googleArtsUrl: "https://artsandculture.google.com/asset/caf%C3%A9-terrace-at-night/2QHwyRJIKz_K7w",
     movement: "后印象派",
     movementEn: "Post-Impressionism",
@@ -129,14 +129,14 @@ export const artworksByDay: Record<number, Artwork> = {
   },
   7: {
     id: 7,
-    title: "舟发西苔岛",
+    title: "发舟西苔岛",
     titleEn: "Pilgrimage to Cythera",
     titleKr: "키테라 섬으로의 순례",
     artist: "华托",
     artistEn: "Antoine Watteau",
     artistKr: "앙투안 와토",
     year: "1717",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/L%27Embarquement_pour_Cythere%2C_by_Antoine_Watteau%2C_from_C2RMF_retouched.jpg/1280px-L%27Embarquement_pour_Cythere%2C_by_Antoine_Watteau%2C_from_C2RMF_retouched.jpg",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/7a/L%27Embarquement_pour_Cythere%2C_by_Antoine_Watteau%2C_from_C2RMF_retouched.jpg",
     googleArtsUrl: "https://artsandculture.google.com/asset/pilgrimage-to-cythera/bAGKOdJfvfAhYQ",
     movement: "洛可可",
     movementEn: "Rococo",
@@ -165,13 +165,13 @@ export const artworksByDay: Record<number, Artwork> = {
   },
   9: {
     id: 9,
-    title: "月光下的海",
-    titleEn: "Moonlight on the Sea",
-    titleKr: "바다 위의 달빛",
+    title: "海上渔夫",
+    titleEn: "Fishermen at Sea",
+    titleKr: "바다의 어부들",
     artist: "透纳",
     artistEn: "J.M.W. Turner",
     artistKr: "J.M.W. 터너",
-    year: "1840",
+    year: "1796",
     imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Joseph_Mallord_William_Turner_-_Fishermen_at_Sea_-_Google_Art_Project.jpg/1280px-Joseph_Mallord_William_Turner_-_Fishermen_at_Sea_-_Google_Art_Project.jpg",
     googleArtsUrl: "https://artsandculture.google.com/asset/fishermen-at-sea/3wFYMo9RJRrJMg",
     movement: "浪漫主义",
@@ -201,9 +201,9 @@ export const artworksByDay: Record<number, Artwork> = {
   },
   11: {
     id: 11,
-    title: "睡莲池",
-    titleEn: "The Water Lily Pond",
-    titleKr: "수련 연못",
+    title: "睡莲池与日本桥",
+    titleEn: "Water Lilies and Japanese Bridge",
+    titleKr: "수련 연못과 일본식 다리",
     artist: "莫奈",
     artistEn: "Claude Monet",
     artistKr: "클로드 모네",
@@ -232,7 +232,7 @@ export const artworksByDay: Record<number, Artwork> = {
     movementEn: "Realism",
     movementKr: "사실주의",
     descriptionCn: "列宾是柴可夫斯基的同时代俄罗斯画家，这幅画描绘了一个流放归来的革命者回到家中的感人场景。",
-    descriptionEn: "Repin was a Russian painter contemporary with Tchaikovsky. This painting depicts the touching scene of an exiled revolutionary returning home.",
+    descriptionEn: "Repin was a Russian painter contemporary with Tchaikovsky. This painting depicts a touching scene of an exiled revolutionary returning home.",
     descriptionKr: "레핀은 차이코프스키와 동시대 러시아 화가였습니다. 이 그림은 유배에서 돌아온 혁명가가 집에 돌아오는 감동적인 장면을 묘사합니다."
   },
   13: {
@@ -291,21 +291,21 @@ export const artworksByDay: Record<number, Artwork> = {
   },
   16: {
     id: 16,
-    title: "夜间咖啡馆",
-    titleEn: "Café Terrace at Night",
-    titleKr: "밤의 카페 테라스",
+    title: "罗纳河上的星夜",
+    titleEn: "Starry Night Over the Rhône",
+    titleKr: "론 강 위의 별이 빛나는 밤",
     artist: "梵高",
     artistEn: "Vincent van Gogh",
     artistKr: "빈센트 반 고흐",
     year: "1888",
-    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Van_Gogh_-_Terrasse_des_Caf%C3%A9s_an_der_Place_du_Forum_in_Arles_am_Abend.jpeg/800px-Van_Gogh_-_Terrasse_des_Caf%C3%A9s_an_der_Place_du_Forum_in_Arles_am_Abend.jpeg",
-    googleArtsUrl: "https://artsandculture.google.com/asset/caf%C3%A9-terrace-at-night/2QHwyRJIKz_K7w",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Starry_Night_Over_the_Rhone.jpg/1280px-Starry_Night_Over_the_Rhone.jpg",
+    googleArtsUrl: "https://artsandculture.google.com/asset/starry-night-over-the-rh%C3%B4ne/WwHqvxlT0u9tXA",
     movement: "后印象派",
     movementEn: "Post-Impressionism",
     movementKr: "후기 인상주의",
-    descriptionCn: "萨蒂的《裸体舞曲》和梵高的《夜间咖啡馆》都有一种宁静而神秘的氛围，适合在夜晚静静欣赏。",
-    descriptionEn: "Satie's Gymnopédie and Van Gogh's Café Terrace at Night both have a tranquil and mysterious atmosphere, perfect for quiet evening appreciation.",
-    descriptionKr: "사티의 짐노페디와 반 고흐의 밤의 카페 테라스는 모두 고요하고 신비로운 분위기를 가지고 있어 조용한 저녁에 감상하기 좋습니다."
+    descriptionCn: "萨蒂的《裸体舞曲》和梵高的这幅画都有一种宁静而神秘的氛围，适合在夜晚静静欣赏。",
+    descriptionEn: "Satie's Gymnopédie and this Van Gogh painting both have a tranquil and mysterious atmosphere, perfect for quiet evening appreciation.",
+    descriptionKr: "사티의 짐노페디와 이 반 고흐 그림은 모두 고요하고 신비로운 분위기를 가지고 있어 조용한 저녁에 감상하기 좋습니다."
   },
   17: {
     id: 17,
@@ -363,46 +363,14 @@ export const artworksByDay: Record<number, Artwork> = {
   }
 };
 
-// AI艺术风格选项
-export const artStyles = [
-  {
-    id: "monet",
-    name: "莫奈风格",
-    nameEn: "Monet Style",
-    nameKr: "모네 스타일",
-    description: "印象派风格，柔和的光影，朦胧的色彩",
-    descriptionEn: "Impressionist style with soft light and hazy colors",
-    descriptionKr: "부드러운 빛과 흐릿한 색상의 인상주의 스타일",
-    prompt: "in the style of Claude Monet, impressionist painting, soft brushstrokes, dreamy atmosphere, pastel colors"
-  },
-  {
-    id: "vangogh",
-    name: "梵高风格",
-    nameEn: "Van Gogh Style",
-    nameKr: "반 고흐 스타일",
-    description: "后印象派风格，旋转的笔触，强烈的色彩",
-    descriptionEn: "Post-impressionist style with swirling brushstrokes and bold colors",
-    descriptionKr: "소용돌이치는 붓터치와 강렬한 색상의 후기 인상주의 스타일",
-    prompt: "in the style of Vincent van Gogh, post-impressionist painting, swirling brushstrokes, vibrant colors, expressive"
-  },
-  {
-    id: "renoir",
-    name: "雷诺阿风格",
-    nameEn: "Renoir Style",
-    nameKr: "르누아르 스타일",
-    description: "印象派风格，温暖的色调，柔和的人物",
-    descriptionEn: "Impressionist style with warm tones and soft figures",
-    descriptionKr: "따뜻한 색조와 부드러운 인물의 인상주의 스타일",
-    prompt: "in the style of Pierre-Auguste Renoir, impressionist painting, warm colors, soft light, joyful atmosphere"
-  },
-  {
-    id: "watercolor",
-    name: "水彩风格",
-    nameEn: "Watercolor Style",
-    nameKr: "수채화 스타일",
-    description: "透明的水彩效果，流动的色彩",
-    descriptionEn: "Transparent watercolor effect with flowing colors",
-    descriptionKr: "흐르는 색상의 투명한 수채화 효과",
-    prompt: "watercolor painting, soft washes, transparent colors, delicate brushwork, artistic"
-  }
+// 艺术画廊展示的画作列表
+export const galleryArtworks: Artwork[] = [
+  artworksByDay[5],  // 印象·日出
+  artworksByDay[2],  // 星夜
+  artworksByDay[3],  // 夜晚的咖啡馆露台
+  artworksByDay[4],  // 睡莲
+  artworksByDay[8],  // 弹钢琴的少女
+  artworksByDay[10], // 煎饼磨坊的舞会
+  artworksByDay[19], // 自由引导人民
+  artworksByDay[18], // 音乐课
 ];

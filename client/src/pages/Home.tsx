@@ -26,7 +26,6 @@ import {
   Flame,
   Globe,
   Palette,
-  Wand2,
   Image as ImageIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +40,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { playlist, badges, type Song } from "@/data/playlist";
-import { artworksByDay, artStyles } from "@/data/artworks";
+import { artworksByDay } from "@/data/artworks";
+import { historicalEventsByDay } from "@/data/history";
 import { useProgress } from "@/hooks/useProgress";
 import { toast } from "sonner";
 
@@ -97,6 +97,14 @@ const translations: Record<Language, Record<string, string>> = {
     'art.generateArt': '生成艺术作品',
     'art.generating': '正在创作中...',
     'art.composerConnection': '作曲家与画家的时代联系',
+    'history.title': '历史时刻',
+    'history.compositionYear': '创作年份',
+    'history.europe': '欧洲',
+    'history.china': '中国',
+    'history.korea': '韩国',
+    'history.learnMore': '了解更多',
+    'history.wiki': '维基百科',
+    'history.namu': 'namu.wiki',
   },
   en: {
     'app.title': 'Little Pianist',
@@ -146,6 +154,14 @@ const translations: Record<Language, Record<string, string>> = {
     'art.generateArt': 'Generate Artwork',
     'art.generating': 'Creating...',
     'art.composerConnection': 'Connection Between Composer and Painter',
+    'history.title': 'Historical Moments',
+    'history.compositionYear': 'Composition Year',
+    'history.europe': 'Europe',
+    'history.china': 'China',
+    'history.korea': 'Korea',
+    'history.learnMore': 'Learn More',
+    'history.wiki': 'Wikipedia',
+    'history.namu': 'namu.wiki',
   },
   ko: {
     'app.title': '꼬마 피아니스트',
@@ -195,6 +211,14 @@ const translations: Record<Language, Record<string, string>> = {
     'art.generateArt': '작품 생성',
     'art.generating': '창작 중...',
     'art.composerConnection': '작곡가와 화가의 시대적 연결',
+    'history.title': '역사적 순간',
+    'history.compositionYear': '작곡 연도',
+    'history.europe': '유럽',
+    'history.china': '중국',
+    'history.korea': '한국',
+    'history.learnMore': '더 알아보기',
+    'history.wiki': '위키백과',
+    'history.namu': '나무위키',
   }
 };
 
@@ -1089,7 +1113,7 @@ export default function Home() {
                 </Card>
               </motion.div>
 
-              {/* AI Art Creation */}
+              {/* Historical Moments */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1098,63 +1122,72 @@ export default function Home() {
                 <Card className="h-full">
                   <CardHeader>
                     <CardTitle className="font-display flex items-center gap-2">
-                      <Wand2 className="w-5 h-5 text-accent-foreground" />
-                      {t('art.aiCreate')}
+                      <BookOpen className="w-5 h-5 text-accent-foreground" />
+                      {t('history.title')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      {t('art.aiDescription')}
-                    </p>
-                    
-                    <div className="space-y-3">
-                      <textarea 
-                        className="w-full h-32 p-3 rounded-lg border border-border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
-                        placeholder={t('art.inputPlaceholder')}
-                        id="artDescription"
-                      />
-                      
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium">{t('art.selectStyle')}</label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {artStyles.map(style => (
-                            <button
-                              key={style.id}
-                              className="p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-colors text-left"
-                              onClick={() => {
-                                const textarea = document.getElementById('artDescription') as HTMLTextAreaElement;
-                                const description = textarea?.value || '';
-                                if (!description.trim()) {
-                                  toast.error(language === 'zh' ? '请先输入你的感受' : language === 'en' ? 'Please enter your feelings first' : 'ë¨¼ìŸ ê°ì ì ìë ¥íì¸ì');
-                                  return;
-                                }
-                                toast.info(language === 'zh' ? '此功能需要升级到完整版本' : language === 'en' ? 'This feature requires upgrade to full version' : 'ì´ ê¸°ë¥ì ì ì ë²ì ì¼ë¡ ìê·¸ë ì´ëê° íìí©ëë¤');
-                              }}
-                            >
-                              <div className="font-medium text-sm">
-                                {language === 'zh' ? style.name : language === 'en' ? style.nameEn : style.nameKr}
+                    {historicalEventsByDay[selectedSong.id] && (
+                      <>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+                          <Calendar className="w-4 h-4" />
+                          {t('history.compositionYear')}: <span className="font-semibold text-foreground">{historicalEventsByDay[selectedSong.id].compositionYear}</span>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          {historicalEventsByDay[selectedSong.id].events.map((event, index) => (
+                            <div key={index} className="p-4 rounded-lg bg-gradient-to-br from-amber-50/50 to-rose-50/50 dark:from-amber-950/20 dark:to-rose-950/20 border border-amber-200/30">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Badge variant="outline" className="text-xs">
+                                  {event.region === 'europe' && t('history.europe')}
+                                  {event.region === 'china' && t('history.china')}
+                                  {event.region === 'korea' && t('history.korea')}
+                                </Badge>
+                                <span className="text-xs text-muted-foreground">{event.year}</span>
                               </div>
-                              <div className="text-xs text-muted-foreground">
-                                {language === 'zh' ? style.description : language === 'en' ? style.descriptionEn : style.descriptionKr}
+                              <p className="text-sm mb-3">
+                                {language === 'zh' ? event.eventCn : language === 'en' ? event.eventEn : event.eventKr}
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 text-xs gap-1"
+                                  onClick={() => window.open(language === 'ko' ? event.wikiUrlKr : event.wikiUrlEn, '_blank')}
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                  {t('history.wiki')}
+                                </Button>
+                                {language === 'ko' && event.namuUrl && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-7 text-xs gap-1"
+                                    onClick={() => window.open(event.namuUrl, '_blank')}
+                                  >
+                                    <ExternalLink className="w-3 h-3" />
+                                    {t('history.namu')}
+                                  </Button>
+                                )}
                               </div>
-                            </button>
+                            </div>
                           ))}
                         </div>
-                      </div>
-                    </div>
 
-                    {/* Composer-Painter Connection */}
-                    <div className="mt-6 p-4 rounded-lg bg-gradient-to-br from-amber-50 to-rose-50 dark:from-amber-950/20 dark:to-rose-950/20 border border-amber-200/50">
-                      <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                        <Star className="w-4 h-4 text-amber-500" />
-                        {t('art.composerConnection')}
-                      </h4>
-                      <p className="text-xs text-muted-foreground">
-                        {language === 'zh' && `${getSongComposer(selectedSong)}和${artworksByDay[selectedSong.id]?.artist || '这位画家'}生活在同一个时代，他们的作品都反映了那个时代的艺术精神。`}
-                        {language === 'en' && `${getSongComposer(selectedSong)} and ${artworksByDay[selectedSong.id]?.artistEn || 'this painter'} lived in the same era, and their works both reflect the artistic spirit of that time.`}
-                        {language === 'ko' && `${getSongComposer(selectedSong)}ì ${artworksByDay[selectedSong.id]?.artistKr || 'ì´ íê°'}ë ê°ì ìëì ì´ìì¼ë©°, ê·¸ë¤ì ìíì ëª¨ë ê·¸ ìëì ìì ì  ì ì ì ë°ìí©ëë¤.`}
-                      </p>
-                    </div>
+                        {/* Composer-Painter Connection */}
+                        <div className="mt-6 p-4 rounded-lg bg-gradient-to-br from-amber-50 to-rose-50 dark:from-amber-950/20 dark:to-rose-950/20 border border-amber-200/50">
+                          <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                            <Star className="w-4 h-4 text-amber-500" />
+                            {t('art.composerConnection')}
+                          </h4>
+                          <p className="text-xs text-muted-foreground">
+                            {language === 'zh' && `${getSongComposer(selectedSong)}和${artworksByDay[selectedSong.id]?.artist || '这位画家'}生活在同一个时代，他们的作品都反映了那个时代的艺术精神。`}
+                            {language === 'en' && `${getSongComposer(selectedSong)} and ${artworksByDay[selectedSong.id]?.artistEn || 'this painter'} lived in the same era, and their works both reflect the artistic spirit of that time.`}
+                            {language === 'ko' && `${getSongComposer(selectedSong)}와 ${artworksByDay[selectedSong.id]?.artistKr || '이 화가'}는 같은 시대에 살았으며, 그들의 작품은 모두 그 시대의 예술적 정신을 반영합니다.`}
+                          </p>
+                        </div>
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               </motion.div>
